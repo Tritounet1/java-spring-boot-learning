@@ -6,6 +6,7 @@ import com.example.demo.repository.UserRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/users")
@@ -34,4 +35,18 @@ public class UserController {
 
         return userRepository.save(user);
     }
+
+    @PutMapping
+    public Object updateUser(@RequestBody User user) {
+        Optional<User> newUser = userRepository.findById(user.getId());
+        if (newUser.isPresent()) {
+            throw new UserAlreadyExistsException("Email already in use");
+        }
+        newUser.ifPresent(user1 -> user1.setEmail(user.getEmail()));
+        newUser.ifPresent(user1 -> user1.setUsername(user.getUsername()));
+        newUser.ifPresent(user1 -> user1.setPassword(user.getPassword()));
+        newUser.ifPresent(user1 -> userRepository.save(user1));
+        return newUser;
+    }
+
 }
